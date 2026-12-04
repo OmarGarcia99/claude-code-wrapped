@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: year-in-review story cards — dark, glowing, confident, a little cheeky.
+   IDEA: black void, drifting liquid light, acid-lime giant type; one finding per card.
+   PICTURE: each card's background is liquid light (aqua/lavender blobs, glow rings, oil-slick waves).
+   COLOUR and TYPE: black #070708, lime #d2f26b, lavender #a9a3ff, aqua #a6ecff, blue #3b3dff; Archivo 900 wide, italic condensed closer.
+   LAYOUT: centred card with tiny caps label, centred finding, handle at the bottom; ?slide=N renders one 9:16 card for export. */
+:root{color-scheme:dark;--bg:#050505;--ink:#f2f2f2;--lime:#d2f26b;--lav:#a9a3ff;--aqua:#a6ecff;--blue:#3b3dff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:grid;place-items:center;padding:16px}
+.phone{width:min(460px,100%);display:grid;gap:12px}
+.ticks{display:flex;gap:4px}
+.ticks i{flex:1;height:3px;border-radius:2px;background:#ffffff2a;overflow:hidden}
+.ticks i b{display:block;height:100%;width:0;background:var(--lime);transition:width .3s}
+.ticks i.on b{width:100%}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px;scrollbar-width:none;aspect-ratio:9/16;max-height:calc(100vh - 110px);box-shadow:0 0 0 1px #ffffff14,0 30px 80px #000}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;position:relative;overflow:hidden;background:#070708;color:var(--ink);isolation:isolate}
+.in{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:22px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;z-index:1}
+.in::-webkit-scrollbar{display:none}
+.in>.mid{margin-block:auto;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.top,.handle{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.02em;flex-shrink:0}
+.handle{font-size:12px;opacity:.9}
+.h{font-weight:900;font-stretch:118%;line-height:1;margin:0;text-wrap:balance;font-size:clamp(24px,7vw,34px);text-transform:uppercase;color:var(--lime);text-shadow:0 0 24px #d2f26b40}
+.h.white{color:#fff;text-shadow:none}.h.keep{text-transform:none}
+.big{position:relative;font-weight:900;font-stretch:125%;line-height:.86;font-size:clamp(70px,24vw,120px);letter-spacing:-.03em;color:var(--lime);font-variant-numeric:tabular-nums;padding:0 .05em;isolation:isolate;white-space:nowrap}
+.big.md{font-size:clamp(56px,18vw,92px)}
+.big .ring{position:absolute;left:-14%;right:-14%;top:22%;height:56%;border-radius:50%;transform:rotate(-5deg);z-index:-1;
+  background:conic-gradient(from 30deg,#ff6ad5,#7afcff,#d2f26b,#fff59c,#a9a3ff,#ff6ad5);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  filter:drop-shadow(0 0 6px #a6ecff) blur(.6px);opacity:.9}
+.sub{font-weight:600;font-size:clamp(20px,6vw,28px);color:var(--lime);line-height:1.1}
+p{margin:0;font-size:16px;max-width:32ch;color:#e9e9ee;text-shadow:0 1px 12px #000,0 0 2px #000}
+p b{color:var(--lime)}
+.small{font-size:13px;opacity:.75}
+.quote{font-size:18px;font-weight:600;line-height:1.3;max-width:28ch;color:#fff}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:n;width:100%;text-align:left}
+.list li{display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;gap:8px;font-size:17px;font-weight:700;counter-increment:n;padding:6px 12px;border-radius:12px;background:#ffffff0d;backdrop-filter:blur(6px)}
+.list li::before{content:counter(n);font-weight:900;font-stretch:125%;font-size:22px;color:var(--lime)}
+.list em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list span{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--lime)}
+.chart{width:100%}
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;width:100%}
+.bars.sm{height:80px}
+.bars div{flex:1;background:var(--lav);border-radius:3px 3px 0 0;opacity:.55;min-height:2px}
+.bars div.hot{background:var(--lime);opacity:1;box-shadow:0 0 12px #d2f26b80}
+.axis{display:flex;justify-content:space-between;font-size:13px;opacity:.7;margin-top:4px}
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;align-items:baseline;line-height:1.05}
+.cloud b{font-weight:900;font-stretch:115%}
+.meter{display:grid;gap:10px;width:100%;text-align:left}
+.meter .row{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.meter .tr{height:10px;border-radius:5px;background:#ffffff1c;overflow:hidden;margin-top:4px}
+.meter .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--lav),var(--lime));border-radius:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.grid2 div{display:grid;padding:8px 10px;border-radius:14px;background:#0000005c;backdrop-filter:blur(8px)}
+.grid2 strong{font-weight:900;font-stretch:120%;font-size:24px;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums}
+.grid2 small{font-size:13px;opacity:.85}
+.slab{font-weight:900;font-style:italic;font-stretch:70%;font-size:clamp(44px,13vw,72px);line-height:.85;letter-spacing:-.03em;color:#0b0b0c;-webkit-text-stroke:1.5px #ffffffb0;text-shadow:4px 4px 0 #ffffff26;white-space:nowrap;display:inline-block}
+.fx{position:absolute;inset:0;z-index:0;pointer-events:none}
+.fx i{position:absolute;border-radius:50%;animation:drift 16s ease-in-out infinite alternate}
+.fx i:nth-child(2){animation-duration:21s;animation-delay:-6s}.fx i:nth-child(3){animation-duration:18s;animation-delay:-11s}.fx i:nth-child(4){animation-duration:24s;animation-delay:-3s}
+@keyframes drift{0%{transform:translate(0,0) scale(1) rotate(0)}100%{transform:translate(6%,4%) scale(1.12) rotate(8deg)}}
+.va i:nth-child(1){left:-30%;top:-22%;width:120%;height:52%;background:radial-gradient(closest-side,#d9f6ff,#a6ecffcc 35%,#6f8dff55 65%,transparent)}
+.va i:nth-child(2){right:-35%;bottom:-20%;width:110%;height:50%;background:radial-gradient(closest-side,#c9c4ff,#a9a3ffcc 40%,#5b4dff44 70%,transparent)}
+.va i:nth-child(3){left:-25%;bottom:-8%;width:70%;height:30%;background:radial-gradient(closest-side,#8c86ffaa,transparent)}
+.va i:nth-child(4){right:-20%;top:4%;width:60%;height:26%;background:radial-gradient(closest-side,#e8f7ff88,transparent)}
+.vb i:nth-child(1){left:-40%;top:-10%;width:180%;height:120%;background:repeating-radial-gradient(ellipse at 50% 50%,#070708 0 11%,#2b2fff 14%,#8ff0c8 16.5%,#d2f26b 17.5%,#3b3dff 20%,#070708 24%);filter:blur(7px);opacity:.9;animation:pulse 9s ease-in-out infinite alternate}
+.vb i:nth-child(2){left:0;top:28%;width:100%;height:44%;background:radial-gradient(closest-side,#070708,#070708 55%,transparent);animation:none}
+@keyframes pulse{0%{transform:scale(1)}100%{transform:scale(1.15)}}
+.vc i:nth-child(1){left:-20%;top:-14%;width:140%;height:34%;background:radial-gradient(closest-side,#a6ecffdd,#5a7cffaa 45%,#a9a3ff55 70%,transparent);filter:blur(4px)}
+.vc i:nth-child(2){left:-30%;bottom:-16%;width:110%;height:48%;background:radial-gradient(closest-side,#d2f26bdd,#3bd99a99 40%,#3b3dff66 70%,transparent)}
+.vc i:nth-child(3){right:-30%;bottom:-10%;width:100%;height:44%;background:radial-gradient(closest-side,#c3bdff,#7f73ffcc 40%,#2b2fff55 70%,transparent)}
+.vc i:nth-child(4){right:-18%;top:46%;width:50%;height:18%;background:radial-gradient(closest-side,#ffd56acc,#ff8a3c66 50%,transparent)}
+.s::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.18;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center}
+button{font:800 15px Archivo,sans-serif;min-height:44px;padding:0 20px;border-radius:22px;border:1.5px solid #ffffff55;background:transparent;color:var(--ink);cursor:pointer}
+button.solid{background:var(--lime);border-color:var(--lime);color:#0b0b0c}
+button:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+button:disabled{opacity:.3;cursor:default}
+.count{font-size:13px;opacity:.7;font-variant-numeric:tabular-nums}
+.foot{margin:0;text-align:center;opacity:.5}
+.tap{position:absolute;top:0;bottom:0;width:28%;z-index:2;cursor:pointer}
+.tap.l{left:0}.tap.r{right:0}
+.s .rise{opacity:0;transform:translateY(16px)}
+.s.vis .rise{opacity:1;transform:none;transition:opacity .6s,transform .6s}
+.s.vis .rise:nth-child(2){transition-delay:.12s}.s.vis .rise:nth-child(3){transition-delay:.24s}.s.vis .rise:nth-child(4){transition-delay:.36s}.s.vis .rise:nth-child(5){transition-delay:.48s}
+@media (prefers-reduced-motion:reduce){.s .rise{opacity:1;transform:none}.fx i{animation:none!important}.ticks i b{transition:none}}
+@media (max-width:500px){body{padding:8px}.deck{aspect-ratio:auto;height:calc(100vh - 96px);max-height:none}}
+/* export: one 9:16 card, TikTok-safe margins */
+.export body{padding:0;display:block;min-height:0}
+.export .phone{width:100vw;display:block}
+.export .ticks,.export .nav,.export .foot,.export .tap,.export #copy{display:none}
+.export .deck{height:100vh;max-height:none;aspect-ratio:auto;border-radius:0;box-shadow:none;overflow:hidden}
+.export .in{padding:64px 34px 150px;gap:16px;overflow:hidden}
+.export .s .rise{opacity:1;transform:none}
+.export .fx i{animation:none}
+.export .h{font-size:38px}.export p{font-size:19px}.export .quote{font-size:21px}.export .top{font-size:15px}.export .handle{font-size:14px}
+.export .big{font-size:132px}.export .big.md{font-size:104px}.export .sub{font-size:30px}
+.export .list li{font-size:19px;padding:8px 14px}.export .bars{height:140px}.export .bars.sm{height:100px}
+.export .grid2 strong{font-size:30px}.export .grid2 small{font-size:15px}.export .meter .row{font-size:17px}
+</style>
+<script>if(new URLSearchParams(location.search).has('slide'))document.documentElement.classList.add('export')</script>
+</head>
+<body>
+<main class="phone">
+  <div class="ticks" id="ticks"></div>
+  <div class="deck" id="deck" tabindex="0" aria-label="Wrapped"></div>
+  <div class="nav">
+    <button id="prev">Back</button>
+    <span class="count" id="count"></span>
+    <button id="next" class="solid">Next</button>
+  </div>
+  <p class="small foot" id="foot"></p>
+</main>
+<script id="wrapped-data" type="application/json">/*WRAPPED_DATA*/</script>
+<script>
+{
+  const D=JSON.parse(document.getElementById('wrapped-data').textContent);
+  const es=D.lang==='es';
+  const L=es?'es-ES':'en-US';
+  document.documentElement.lang=D.lang;
+  const T=es?{
+    wrapped:'Claude Wrapped',sub:'creator wrapped',here:'Tu {y} Wrapped<br>ya está aquí',tap:'Toca para empezar',start:'Así empezó',
+    originT:'{d}. Así empezó todo.',msgs:'Mensajes',msgsSub:'mensajes tuyos',msgsP:'Claude contestó <b>{r}</b> veces: casi <b>{x} respuestas</b> por cada cosa que pediste.',
+    clock:'Tu reloj creativo',clockP:'Tu franja fuerte: <b>de {a} a {b} h</b>.',zero:'Horas en silencio: {q}.',best:'Tu mejor día',bestP:'<b>{n} mensajes</b> en un día.',
+    streak:'Racha',streakSub:'días seguidos',streakP:'Del {a} al {b} sin soltarlo. <b>~{h} horas</b> de trabajo activo en <b>{d} días</b>.',
+    tools:'Top herramientas',toolsH:'{n} acciones. Tu top {k}.',song:'Tu canción del año',songP:'Claude lo abrió <b>{n} veces</b>, más que cualquier otro archivo.',imgs:' En total miró <b>{n} imágenes</b>.',
+    words:'Tus palabras',wordsH:'Dijiste “{a}” {n} veces',wordsH2:' y “{b}” {m}.',team:'Tu equipo',teamH:'{m} fue tu número uno.',teamP:'Claude escribió <b>{t} tokens</b>, unas {nv} novelas{ag}.',agents:', y lanzó <b>{n} agentes</b>',
+    persona:'Tu personalidad creativa',mm:'mensajes',st:'días de racha',ac:'acciones',bd:'mejor día',copy:'Copiar resumen',copied:'Copiado',copyFail:'No se pudo copiar',
+    back:'Anterior',next:'Siguiente',again:'Volver',foot:'Datos de tus sesiones de Claude Code en este ordenador, {a} – {b}.',
+    share:'Mi {y} Wrapped con Claude: {m} mensajes, {a} acciones, {s} días de racha, mejor día el {d}. Personalidad: {p}.',
+    tl:{terminal:'Terminal',read:'Leer archivos',edit:'Editar código',write:'Escribir archivos',search:'Buscar',web:'Web',agents:'Agentes',browser:'Navegador',computer:'Control de pantalla',mcp:'Conectores'}
+  }:{
+    wrapped:'Claude Wrapped',sub:'creator wrapped',here:'Your {y} Wrapped<br>is here',tap:'Tap to start',start:'Where it started',
+    originT:'{d}. Where it all began.',msgs:'Messages',msgsSub:'messages from you',msgsP:'Claude replied <b>{r}</b> times: about <b>{x} replies</b> for every ask.',
+    clock:'Your creative clock',clockP:'Your power hours: <b>{a}h to {b}h</b>.',zero:'Silent hours: {q}.',best:'Your biggest day',bestP:'<b>{n} messages</b> in one day.',
+    streak:'Streak',streakSub:'days in a row',streakP:'{a} to {b}, no breaks. <b>~{h} hours</b> of active work across <b>{d} days</b>.',
+    tools:'Top tools',toolsH:'{n} actions. Your top {k}.',song:'Your song of the year',songP:'Claude opened it <b>{n} times</b>, more than any other file.',imgs:' It looked at <b>{n} images</b> in total.',
+    words:'Your words',wordsH:'You said “{a}” {n} times',wordsH2:' and “{b}” {m}.',team:'Your team',teamH:'{m} was your number one.',teamP:'Claude wrote <b>{t} tokens</b>, about {nv} novels{ag}.',agents:', and launched <b>{n} agents</b>',
+    persona:'Your creative personality',mm:'messages',st:'day streak',ac:'actions',bd:'best day',copy:'Copy summary',copied:'Copied',copyFail:'Could not copy',
+    back:'Back',next:'Next',again:'Replay',foot:'From your Claude Code sessions on this computer, {a} – {b}.',
+    share:'My {y} Claude Wrapped: {m} messages, {a} actions, a {s}-day streak, best day {d}. Personality: {p}.',
+    tl:{terminal:'Terminal',read:'Reading files',edit:'Editing code',write:'Writing files',search:'Search',web:'Web',agents:'Agents',browser:'Browser',computer:'Computer use',mcp:'Connectors'}
+  };
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]??'');
+  const n=v=>{try{return Number(v||0).toLocaleString(L,{useGrouping:'always'})}catch(e){return Number(v||0).toLocaleString(L)}};
+  const day=(iso,o={day:'numeric',month:'short'})=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(L,o).replace('.','')};
+  const tlabel=k=>T.tl[k]||(k.startsWith('mcp:')?'MCP · '+k.slice(4):k);
+  const mlabel=m=>{const r=/claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$/.exec(m);return r?r[1][0].toUpperCase()+r[1].slice(1)+' '+r[2]+(r[3]?'.'+r[3]:''):m};
+  const tok=t=>t>=1e9?(t/1e9).toLocaleString(L,{maximumFractionDigits:1})+(es?' mil millones de':'B'):t>=1e6?(t/1e6).toLocaleString(L,{maximumFractionDigits:1})+(es?' millones de':'M'):n(t);
+  const handle=`<div class="handle">${esc(D.handle)} · claude code</div>`;
+  const bars=(vals,cls,hot)=>{const mx=Math.max(1,...vals);return `<div class="bars ${cls}">${vals.map((v,i)=>`<div class="${hot(v,i,mx)?'hot':''}" style="height:${Math.max(1.5,v/mx*100)}%"></div>`).join('')}</div>`};
+  const card=(v,top,mid,foot=handle)=>`<section class="s" data-v="${v}"><div class="in"><div class="top">${top}</div><div class="mid">${mid}</div>${foot}</div></section>`;
+
+  const S=[];
+  S.push(card('va',`${esc(D.year)} ${T.wrapped}`,`<div class="h keep rise" style="font-size:clamp(26px,8vw,38px)">[${esc(D.name.toLowerCase())}]</div><div class="big rise"><span class="ring"></span>${esc(D.year)}</div><div class="sub rise">${T.sub}</div>`));
+  S.push(card('vb',`${esc(D.name)} × Claude`,`<div class="h white rise">${fill(T.here,{y:esc(D.year)})}</div>`,`<div class="handle">${T.tap}</div>`));
+  const o=D.origin||{};
+  S.push(card('vc',T.start,`<div class="h rise">${esc(o.title||fill(T.originT,{d:day(o.date,{day:'numeric',month:'long'})}))}</div><p class="quote rise">“${esc(o.quote)}”</p>${o.note?`<p class="rise">${esc(o.note)}</p>`:''}`));
+  S.push(card('va',T.msgs,`<div class="big rise"><span class="ring"></span>${n(D.messages)}</div><div class="sub rise">${T.msgsSub}</div><p class="rise">${fill(T.msgsP,{r:n(D.replies),x:Math.round(D.replies/Math.max(1,D.messages))})}</p>`));
+  const c=D.clock;const hp=D.hours;
+  const quiet=c.quiet_hours&&c.quiet_hours.length?(c.quiet_hours.length>3?`${c.quiet_hours[0]}h–${c.quiet_hours[c.quiet_hours.length-1]}h`:c.quiet_hours.map(h=>h+'h').join(', ')):'';
+  S.push(card('va',T.clock,`<div class="h rise">${esc(c.title)}</div><p class="rise">${c.text?esc(c.text):fill(T.clockP,{a:c.peak_from,b:c.peak_to})+(quiet?' '+fill(T.zero,{q:quiet}):'')}</p><div class="chart rise">${bars(hp,'',(v,i)=>{const e=(c.peak_from+4)%24;return c.peak_from<e?i>=c.peak_from&&i<e:i>=c.peak_from||i<e})}<div class="axis"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div></div>`));
+  const b=D.best_day;const dv=D.days.map(x=>x[1]);
+  S.push(card('vc',T.best,`<div class="big md rise"><span class="ring"></span>${esc(day(b.date).toUpperCase())}</div><p class="rise">${fill(T.bestP,{n:n(b.count)})}${b.note?' '+esc(b.note):''}</p><div class="chart rise">${bars(dv,'sm',(v,i,mx)=>v===mx)}<div class="axis"><span>${esc(day(D.days[0][0]))}</span><span>${esc(day(D.days[D.days.length-1][0]))}</span></div></div>`));
+  S.push(card('vb',T.streak,`<div class="big rise">${n(D.streak.days)}</div><div class="sub rise">${T.streakSub}</div><p class="rise">${fill(T.streakP,{a:esc(day(D.streak.from)),b:esc(day(D.streak.to)),h:n(D.active_hours),d:n(D.active_days)})}</p>`));
+  S.push(card('va',T.tools,`<div class="h rise">${fill(T.toolsH,{n:n(D.actions),k:D.tools.length})}</div><ol class="list rise">${D.tools.map(([k,v])=>`<li><em>${esc(tlabel(k))}</em><span>${n(v)}</span></li>`).join('')}</ol>`));
+  if(D.files&&D.files.length){const [f0,c0]=D.files[0];
+    S.push(card('vc',T.song,`<div class="h keep rise">${esc(f0)}</div><p class="rise">${D.song_note?esc(D.song_note)+' ':''}${fill(T.songP,{n:n(c0)})}${D.images_viewed?fill(T.imgs,{n:n(D.images_viewed)}):''}</p><ol class="list rise">${D.files.slice(1,5).map(([k,v])=>`<li><em>${esc(k)}</em><span>${n(v)}</span></li>`).join('')}</ol>`));}
+  const cp=D.catchphrases||[];const wmax=Math.max(1,...D.words.map(w=>w[1]));const wcol=['#d2f26b','#a6ecff','#a9a3ff','#ffffff'];
+  S.push(card('va',T.words,`<div class="h rise">${cp[0]?fill(T.wordsH,{a:esc(cp[0][0]),n:n(cp[0][1])})+(cp[1]?fill(T.wordsH2,{b:esc(cp[1][0]),m:n(cp[1][1])}):'.'):''}</div><div class="cloud rise">${D.words.slice(0,16).map(([w,v],i)=>`<b style="font-size:${14+Math.sqrt(v/wmax)*24}px;color:${wcol[i%4]}">${esc(w)}</b>`).join('')}</div>`));
+  const ms=D.models.reduce((a,m)=>a+m[1],0)||1;
+  S.push(card('vb',T.team,`<div class="h rise">${fill(T.teamH,{m:esc(mlabel(D.models[0]?.[0]||'Claude'))})}</div><div class="meter rise">${D.models.slice(0,4).map(([m,v])=>{const p=v/ms*100;return `<div><div class="row"><span>${esc(mlabel(m))}</span><span>${p<1?p.toFixed(1):Math.round(p)}%</span></div><div class="tr"><i style="width:${Math.max(p,1)}%"></i></div></div>`}).join('')}</div><p class="rise">${fill(T.teamP,{t:tok(D.output_tokens),nv:n(Math.max(1,Math.round(D.output_tokens*.75/90000))),ag:D.agents?fill(T.agents,{n:n(D.agents)}):''})}</p>`));
+  const P=D.personality;
+  S.push(card('vc',T.persona,`<div class="h rise">${esc(P.title)}</div><div class="slab rise">${esc(D.year)}WRAPPED</div><p class="rise">${esc(P.text)}</p><div class="grid2 rise"><div><strong>${n(D.messages)}</strong><small>${T.mm}</small></div><div><strong>${n(D.streak.days)}</strong><small>${T.st}</small></div><div><strong>${n(D.actions)}</strong><small>${T.ac}</small></div><div><strong>${esc(day(b.date).toUpperCase())}</strong><small>${T.bd}</small></div></div><button class="solid rise" id="copy">${T.copy}</button>`));
+
+  const deck=document.getElementById('deck');
+  const q=new URLSearchParams(location.search);
+  const only=q.has('slide')?Math.max(1,Math.min(S.length,parseInt(q.get('slide'),10)||1)):0;
+  deck.innerHTML=only?S[only-1]:S.join('');
+  document.title=`${D.name} · ${D.year} Claude Wrapped`;
+  const slides=[...deck.querySelectorAll('.s')];
+  slides.forEach(s=>{s.insertAdjacentHTML('afterbegin',`<div class="fx ${s.dataset.v}" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`);s.insertAdjacentHTML('beforeend','<div class="tap l"></div><div class="tap r"></div>')});
+  window.WRAPPED_COUNT=S.length;
+  const fit=()=>{for(const el of document.querySelectorAll('.big,.slab')){if(!el.offsetParent&&!el.getClientRects().length)continue;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);const w=el.parentElement.clientWidth*.94;el.style.display='inline-block';while(el.scrollWidth>w&&fs>20){fs-=2;el.style.fontSize=fs+'px'}}};
+  const fitRo=new ResizeObserver(fit);fitRo.observe(deck);if(document.fonts)document.fonts.ready.then(()=>{fit();document.documentElement.dataset.ready='1'});
+
+  document.getElementById('foot').textContent=fill(T.foot,{a:day(D.range[0],{day:'numeric',month:'short',year:'numeric'}),b:day(D.range[1],{day:'numeric',month:'short',year:'numeric'})});
+  const ticks=document.getElementById('ticks');ticks.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
+  const tickEls=[...ticks.children];
+  const prev=document.getElementById('prev'),next=document.getElementById('next'),count=document.getElementById('count');
+  prev.textContent=T.back;
+  let cur=0;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:deck.clientWidth*i,behavior:reduce?'auto':'smooth'})};
+  const set=i=>{if(i<0||i>=slides.length)return;cur=i;tickEls.forEach((t,j)=>t.classList.toggle('on',j<=i));prev.disabled=i===0;next.textContent=i===slides.length-1?T.again:T.next;count.textContent=`${i+1} / ${slides.length}`;slides[i].classList.add('vis')};
+  let raf=0;
+  deck.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>set(Math.round(deck.scrollLeft/deck.clientWidth)))});
+  deck.addEventListener('click',e=>{if(e.target.classList.contains('tap'))go(cur+(e.target.classList.contains('r')?1:-1))});
+  prev.addEventListener('click',()=>go(cur-1));
+  next.addEventListener('click',()=>go(cur===slides.length-1?0:cur+1));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+  set(0);
+  const copy=document.getElementById('copy');
+  if(copy)copy.addEventListener('click',async()=>{
+    const t=fill(T.share,{y:D.year,m:n(D.messages),a:n(D.actions),s:n(D.streak.days),d:day(b.date,{day:'numeric',month:'long'}),p:P.title});
+    try{await navigator.clipboard.writeText(t);copy.textContent=T.copied}catch(err){copy.textContent=T.copyFail}
+    setTimeout(()=>copy.textContent=T.copy,1800);
+  });
+}
+</script>
+</body>
+</html>
